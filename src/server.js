@@ -1,4 +1,5 @@
 import express from "express";
+import authRouter from "./routes/auth.routes.js";
 import eventRouter from "./routes/event.routes.js";
 import { errorMiddleware } from "./middlewares/error.middleware.js";
 
@@ -10,6 +11,7 @@ app.get("/health", (req, res) => {
   res.status(200).json({ message: "[HEALTH] OK" });
 });
 
+app.use("/auth", authRouter);
 app.use("/events", eventRouter);
 
 app.use(errorMiddleware);

@@ -7,5 +7,9 @@ export const errorMiddleware = (err, req, res, next) => {
     });
   }
 
+  if (err.code === "23505") {
+    return res.status(409).json({ message: "Email already registered" });
+  }
+
   res.status(500).json({ message: "Something went wrong" });
 };
