@@ -27,9 +27,17 @@ app.get("/events/:id", (req, res) => {
 app.post("/events", (req, res) => {
   const { title, date, price, ticketsAvailable } = req.body;
 
-  events.push({ id: events.length + 1, title, date, price, ticketsAvailable });
+  const newEvent = {
+    id: events.length + 1,
+    title,
+    date,
+    price,
+    ticketsAvailable,
+  };
 
-  res.status(201).json({ data: events });
+  events.push(newEvent);
+
+  res.status(201).json({ data: newEvent });
 });
 
 app.listen(3000, () => console.log("Server running on http://localhost:3000"));
