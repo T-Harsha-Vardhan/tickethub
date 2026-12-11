@@ -6,3 +6,8 @@ export const createEventSchema = z.object({
   price: z.number().min(0),
   ticketsAvailable: z.number().int().min(0),
 });
+
+export const listEventSchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+});

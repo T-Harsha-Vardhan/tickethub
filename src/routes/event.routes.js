@@ -5,12 +5,12 @@ import {
   listEvents,
 } from "../controllers/event.controller.js";
 import { validate } from "../middlewares/validate.middleware.js";
-import { createEventSchema } from "../schemas/event.schema.js";
+import { createEventSchema, listEventSchema } from "../schemas/event.schema.js";
 import { requireAuth, requireRole } from "../middlewares/auth.middleware.js";
 
 const router = express.Router();
 
-router.get("/", listEvents);
+router.get("/", validate(listEventSchema, "query"), listEvents);
 router.get("/:id", getEvent);
 router.post(
   "/",

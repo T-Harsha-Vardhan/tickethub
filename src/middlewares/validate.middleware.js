@@ -1,17 +1,20 @@
-export const validate = (schema) => (req, res, next) => {
-  const result = schema.safeParse(req.body);
+export const validate =
+  (schema, source = "body") =>
+  (req, res, next) => {
+    const result = schema.safeParse(req[source]);
 
-  if (!result.success) {
-    return res.status(400).json({
-      message: "validation failed",
-      errors: result.error.issues.map((i) => ({
-        field: i.path.join("."),
-        message: i.message,
-      })),
-    });
-  }
+    if (!result.success) {
+      return res.status(400).json({
+        message: "validation failed",
+        errors: result.error.issues.map((i) => ({
+          field: i.path.join("."),
+          message: i.message,
+        })),
+      });
+    }
 
-  req.body = result.data;
+    if (source === "body") req.body = result.data;
+    else req.validatedQuery = result.data;
 
-  next();
-};
+    next();
+  };

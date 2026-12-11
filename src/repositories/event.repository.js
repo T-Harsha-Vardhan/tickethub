@@ -1,8 +1,9 @@
 import { pool } from "../db.js";
 
-export async function findAll() {
+export async function findAll({ limit, offset }) {
   const result = await pool.query(
-    `SELECT id, title, date, price, tickets_available AS "ticketsAvailable" FROM events ORDER BY date ASC`,
+    `SELECT id, title, date, price, tickets_available AS "ticketsAvailable" FROM events ORDER BY date ASC, id ASC LIMIT $1 OFFSET $2`,
+    [limit, offset],
   );
 
   return result.rows;
@@ -28,4 +29,10 @@ export async function create(data) {
   );
 
   return result.rows[0];
+}
+
+export async function countAll() {
+  const result = await pool.query(`SELECT COUNT(*) FROM events`);
+
+  return Number(result.rows[0].count);
 }
