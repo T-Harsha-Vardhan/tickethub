@@ -14,3 +14,6 @@ CREATE TABLE IF NOT EXISTS users (
   role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+CREATE INDEX IF NOT EXISTS idx_events_date_id ON events (date, id);
+CREATE INDEX IF NOT EXISTS idx_events_price ON events (price);
