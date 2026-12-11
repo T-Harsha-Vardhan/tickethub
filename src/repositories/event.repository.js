@@ -1,20 +1,33 @@
 import { pool } from "../db.js";
 
 // Builds the WHERE clause once, so findAll and countAll always filter the same way.
-function buildWhere({ q }) {
+function buildWhere({ q, minPrice, maxPrice }) {
   const params = [];
-  let where = "";
+  const conditions = [];
 
   if (q) {
     params.push(`%${q}%`);
-    where = `WHERE title ILIKE $${params.length}`;
+    conditions.push(`title ILIKE $${params.length}`);
   }
+
+  // !== undefined (not a plain if), because 0 is a valid price but falsy.
+  if (minPrice !== undefined) {
+    params.push(minPrice);
+    conditions.push(`price >= $${params.length}`);
+  }
+
+  if (maxPrice !== undefined) {
+    params.push(maxPrice);
+    conditions.push(`price <= $${params.length}`);
+  }
+
+  const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
 
   return { where, params };
 }
 
-export async function findAll({ q, limit, offset }) {
-  const { where, params } = buildWhere({ q });
+export async function findAll({ limit, offset, ...filters }) {
+  const { where, params } = buildWhere(filters);
 
   params.push(limit, offset);
 
@@ -52,8 +65,8 @@ export async function create(data) {
   return result.rows[0];
 }
 
-export async function countAll({ q } = {}) {
-  const { where, params } = buildWhere({ q });
+export async function countAll(filters = {}) {
+  const { where, params } = buildWhere(filters);
 
   const result = await pool.query(
     `SELECT COUNT(*) FROM events ${where}`,
