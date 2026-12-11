@@ -1,13 +1,13 @@
 import * as eventRepository from "../repositories/event.repository.js";
 
 export const listEvents = async (req, res) => {
-  const { page, limit } = req.validatedQuery;
+  const { q, page, limit } = req.validatedQuery;
 
   const offset = (page - 1) * limit;
 
   const [items, total] = await Promise.all([
-    eventRepository.findAll({ limit, offset }),
-    eventRepository.countAll(),
+    eventRepository.findAll({ q, limit, offset }),
+    eventRepository.countAll({ q }),
   ]);
 
   res

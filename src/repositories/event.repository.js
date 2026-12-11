@@ -1,9 +1,30 @@
 import { pool } from "../db.js";
 
-export async function findAll({ limit, offset }) {
+// Builds the WHERE clause once, so findAll and countAll always filter the same way.
+function buildWhere({ q }) {
+  const params = [];
+  let where = "";
+
+  if (q) {
+    params.push(`%${q}%`);
+    where = `WHERE title ILIKE $${params.length}`;
+  }
+
+  return { where, params };
+}
+
+export async function findAll({ q, limit, offset }) {
+  const { where, params } = buildWhere({ q });
+
+  params.push(limit, offset);
+
   const result = await pool.query(
-    `SELECT id, title, date, price, tickets_available AS "ticketsAvailable" FROM events ORDER BY date ASC, id ASC LIMIT $1 OFFSET $2`,
-    [limit, offset],
+    `SELECT id, title, date, price, tickets_available AS "ticketsAvailable"
+     FROM events
+     ${where}
+     ORDER BY date ASC, id ASC
+     LIMIT $${params.length - 1} OFFSET $${params.length}`,
+    params,
   );
 
   return result.rows;
@@ -31,8 +52,13 @@ export async function create(data) {
   return result.rows[0];
 }
 
-export async function countAll() {
-  const result = await pool.query(`SELECT COUNT(*) FROM events`);
+export async function countAll({ q } = {}) {
+  const { where, params } = buildWhere({ q });
+
+  const result = await pool.query(
+    `SELECT COUNT(*) FROM events ${where}`,
+    params,
+  );
 
   return Number(result.rows[0].count);
 }
