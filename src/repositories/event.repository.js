@@ -76,8 +76,8 @@ export async function countAll(filters = {}) {
   return Number(result.rows[0].count);
 }
 
-export async function decrementTickets(id, quantity) {
-  const result = await pool.query(
+export async function decrementTickets(id, quantity, db = pool) {
+  const result = await db.query(
     'UPDATE events SET tickets_available = tickets_available - $2 WHERE id = $1 AND tickets_available >= $2 RETURNING id, title, date, price, tickets_available AS "ticketsAvailable"',
     [id, quantity],
   );

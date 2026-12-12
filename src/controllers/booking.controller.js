@@ -1,5 +1,5 @@
 import * as eventRepository from "../repositories/event.repository.js";
-import * as bookingRepository from "../repositories/booking.repository.js";
+import * as bookingService from "../services/booking.service.js";
 
 export async function createBooking(req, res) {
   const { eventId, quantity } = req.body;
@@ -9,15 +9,13 @@ export async function createBooking(req, res) {
 
   if (!event) return res.status(404).json({ message: "Event not found" });
 
-  const updated = await eventRepository.decrementTickets(eventId, quantity);
-
-  if (!updated) return res.status(409).json({ message: "Not enough tickets" });
-
-  const booking = await bookingRepository.createBooking({
+  const booking = await bookingService.bookTickets({
     userId,
     eventId,
     quantity,
   });
+
+  if (!booking) return res.status(409).json({ message: "Not enough tickets" });
 
   res.status(201).json(booking);
 }
